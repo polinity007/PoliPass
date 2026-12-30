@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PoliPass — Password Generator &amp; Strength Checker</title>
+<meta name="description" content="Free password generator, passphrase generator and strength checker. Everything is generated on your device: nothing is stored or sent anywhere.">
+<meta name="theme-color" content="#14264C">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="34" height="34">
+    <span>Poli<strong>Pass</strong></span>
+  </div>
+  <button id="themeBtn" class="btn btn-ghost" type="button" aria-label="Toggle dark or light theme">Dark mode</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Strong passwords, generated on your device.</h1>
+    <p class="lede">Create random passwords and memorable passphrases, and check
+    how strong a password really is — with honest entropy and crack-time estimates.</p>
+    <p class="privacy" role="note">
+      <strong>Private by design:</strong> generation and checking happen entirely
+      in your browser. Nothing you type or generate is stored, saved, or sent
+      anywhere. There is no history, no account, and no tracking.
+    </p>
+  </section>
+
+  <section class="card" aria-labelledby="genHeading">
+    <h2 id="genHeading">Generate</h2>
+
+    <div class="segmented" role="tablist" aria-label="Generator mode">
+      <button type="button" role="tab" id="tabPassword" aria-selected="true" aria-controls="panelPassword" class="seg is-active">Password</button>
+      <button type="button" role="tab" id="tabPassphrase" aria-selected="false" aria-controls="panelPassphrase" class="seg">Passphrase</button>
+    </div>
+
+    <label class="field-label" for="output">Your generated password</label>
+    <div class="output-row">
+      <input id="output" type="text" readonly autocomplete="off" spellcheck="false"
+             aria-describedby="genMeta">
+      <button id="copyBtn" class="btn btn-gold" type="button">Copy</button>
+      <button id="regenBtn" class="btn" type="button" aria-label="Generate a new password">↻ New</button>
+    </div>
+    <p id="copyStatus" class="status" aria-live="polite"></p>
+    <p id="genMeta" class="meta"></p>
+    <div class="meter" role="meter" id="genMeter" aria-label="Generated password strength"
+         aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+      <div class="meter-fill" id="genMeterFill"></div>
+    </div>
+
+    <div id="panelPassword" role="tabpanel" aria-labelledby="tabPassword">
+      <div class="control">
+        <label for="length">Length: <output id="lengthOut" for="length">16</output> characters</label>
+        <input id="length" type="range" min="8" max="64" step="1" value="16">
+      </div>
+      <fieldset class="toggles">
+        <legend>Include</legend>
+        <label class="toggle"><input type="checkbox" id="optLower" checked> Lowercase <span class="hint">abc</span></label>
+        <label class="toggle"><input type="checkbox" id="optUpper" checked> Uppercase <span class="hint">ABC</span></label>
+        <label class="toggle"><input type="checkbox" id="optDigits" checked> Digits <span class="hint">123</span></label>
+        <label class="toggle"><input type="checkbox" id="optSymbols" checked> Symbols <span class="hint">#$&amp;</span></label>
+        <label class="toggle"><input type="checkbox" id="optAmbiguous"> Exclude ambiguous <span class="hint">0 O 1 l I</span></label>
+      </fieldset>
+      <p id="classWarning" class="status warn" aria-live="polite"></p>
+    </div>
+
+    <div id="panelPassphrase" role="tabpanel" aria-labelledby="tabPassphrase" hidden>
+      <div class="control">
+        <label for="wordCount">Words: <output id="wordCountOut" for="wordCount">5</output></label>
+        <input id="wordCount" type="range" min="3" max="10" step="1" value="5">
+      </div>
+      <div class="control">
+        <label for="separator">Separator</label>
+        <select id="separator">
+          <option value="-" selected>Hyphen ( - )</option>
+          <option value=".">Dot ( . )</option>
+          <option value="_">Underscore ( _ )</option>
+          <option value=" ">Space</option>
+          <option value="">None</option>
+        </select>
+      </div>
+      <fieldset class="toggles">
+        <legend>Options</legend>
+        <label class="toggle"><input type="checkbox" id="optCapitalize" checked> Capitalise each word</label>
+        <label class="toggle"><input type="checkbox" id="optNumber" checked> Add a number at the end</label>
+      </fieldset>
+      <p class="hint">Words are drawn from a built-in list of 382 common words
+      (about 8.6 bits of entropy per word). Five words plus a number is a
+      strong, memorable password.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="checkHeading">
+    <h2 id="checkHeading">Check a password</h2>
+    <p class="hint">Type or paste a password to see its estimated entropy,
+    crack times and pattern warnings. It is checked on this device only and
+    is never stored or sent anywhere.</p>
+    <label class="field-label" for="checkInput">Password to check</label>
+    <div class="output-row">
+      <input id="checkInput" type="password" autocomplete="off" spellcheck="false"
+             placeholder="Type a password…">
+      <button id="showBtn" class="btn" type="button" aria-pressed="false">Show</button>
+    </div>
+    <div class="meter" role="meter" id="checkMeter" aria-label="Checked password strength"
+         aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+      <div class="meter-fill" id="checkMeterFill"></div>
+    </div>
+    <p id="checkMeta" class="meta" aria-live="polite"></p>
+    <ul id="warnings" class="warnings"></ul>
+    <div id="crackTableWrap" hidden>
+      <h3>Estimated time to crack</h3>
+      <table class="crack-table">
+        <thead><tr><th scope="col">Attack</th><th scope="col">Guess rate</th><th scope="col">Average time</th></tr></thead>
+        <tbody id="crackBody"></tbody>
+      </table>
+      <p class="hint">Estimates assume the password was chosen at random from
+      its character pool, and that the attacker searches half the keyspace on
+      average. Pattern warnings above mean a real attacker would do better.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tipsHeading">
+    <h2 id="tipsHeading">Good password habits</h2>
+    <ul class="tips">
+      <li>Use a <strong>different password for every account</strong> — one leak should not unlock everything.</li>
+      <li><strong>Length beats cleverness.</strong> A five-word passphrase is stronger and easier to remember than a short symbol soup.</li>
+      <li>Turn on <strong>two-factor authentication</strong> wherever it is offered.</li>
+      <li>Store passwords in a <strong>password manager</strong>, not in notes or screenshots.</li>
+      <li>Never reuse a password that has appeared in a data breach.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>PoliPass — free and open source (MIT). Generated on your device; nothing
+  stored, nothing sent.</p>
+  <p>Built by Akinbowale Emmanuel Omoniyi.</p>
+</footer>
+
+<script src="pass.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
